@@ -24,11 +24,14 @@ function Admin({ setProducts, products, onLogout }) {
   const [price, setPrice] = useState("");
   const [category, setCategory] = useState(categories[0]);
   const [description, setDescription] = useState("");
-  const [imageFile, setImageFile] = useState(null);
-  const [imagePreview, setImagePreview] = useState("");
+  const [imagePreviews, setImagePreviews] = useState([]);
+  const [selectedSizes, setSelectedSizes] = useState([]); // New state for sizes
   const [editingId, setEditingId] = useState(null);
   const [adminEmail, setAdminEmail] = useState("");
   const [error, setError] = useState("");
+
+  const allSizes = ["XS", "S", "M", "L", "XL", "XXL", "Free Size"];
+  const MAX_IMAGES = 5;
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -52,35 +55,85 @@ function Admin({ setProducts, products, onLogout }) {
     navigate("/"); // Navigate to home page (user interface)
   };
 
-  // Handle image file upload from local storage (mobile/PC)
+  // Handle multiple image file uploads from local storage (mobile/PC)
   const handleImageUpload = (e) => {
-    const file = e.target.files[0];
-    if (file) {
+    const files = Array.from(e.target.files);
+
+    if (files.length === 0) return;
+
+    // Check if adding new images would exceed max limit
+    if (imagePreviews.length + files.length > MAX_IMAGES) {
+      setError(`You can only upload up to ${MAX_IMAGES} images per product`);
+      return;
+    }
+
+    const newPreviews = [];
+    let filesProcessed = 0;
+
+    files.forEach((file) => {
       // Validate file type
       if (!file.type.startsWith('image/')) {
-        setError("Please select an image file (JPG, PNG, etc.)");
+        setError("Please select only image files (JPG, PNG, etc.)");
         return;
       }
 
       // Validate file size (max 5MB)
       if (file.size > 5 * 1024 * 1024) {
-        setError("Image size should be less than 5MB");
+        setError("Each image size should be less than 5MB");
         return;
       }
-
-      setImageFile(file);
-      setError("");
 
       // Create preview using FileReader
       const reader = new FileReader();
       reader.onloadend = () => {
-        setImagePreview(reader.result); // Base64 encoded image
+        newPreviews.push(reader.result);
+        filesProcessed++;
+
+        // Once all files are processed, update state
+        if (filesProcessed === files.length) {
+          setImagePreviews(prev => [...prev, ...newPreviews]);
+          setError("");
+        }
       };
       reader.onerror = () => {
         setError("Error reading image file");
       };
       reader.readAsDataURL(file);
-    }
+    });
+  };
+
+  // Handle size selection toggle
+  const toggleSize = (size) => {
+    setSelectedSizes(prev =>
+      prev.includes(size)
+        ? prev.filter(s => s !== size)
+        : [...prev, size]
+    );
+  };
+
+  // Remove a specific image from the previews
+  const handleRemoveImage = (indexToRemove) => {
+    setImagePreviews(prev => prev.filter((_, index) => index !== indexToRemove));
+  };
+
+  // Move image up in order
+  const handleMoveImageUp = (index) => {
+    if (index === 0) return;
+    setImagePreviews(prev => {
+      const newPreviews = [...prev];
+      [newPreviews[index - 1], newPreviews[index]] = [newPreviews[index], newPreviews[index - 1]];
+      return newPreviews;
+    });
+  };
+
+  // Move image down in order
+  const handleMoveImageDown = (index) => {
+    if (index === imagePreviews.length - 1) return;
+    setImagePreviews(prev => {
+      const newPreviews = [...prev];
+      [newPreviews[index], newPreviews[index + 1]] = [newPreviews[index + 1], newPreviews[index]];
+      return newPreviews;
+    });
   };
 
   const resetForm = () => {
@@ -88,8 +141,9 @@ function Admin({ setProducts, products, onLogout }) {
     setPrice("");
     setCategory(categories[0]);
     setDescription("");
-    setImageFile(null);
-    setImagePreview("");
+    setDescription("");
+    setImagePreviews([]);
+    setSelectedSizes([]); // Clear sizes
     setEditingId(null);
     setError("");
   };
@@ -109,8 +163,13 @@ function Admin({ setProducts, products, onLogout }) {
       return;
     }
 
-    if (!imagePreview) {
-      setError("Please upload a product image");
+    if (imagePreviews.length === 0) {
+      setError("Please upload at least one product image");
+      return;
+    }
+
+    if (selectedSizes.length === 0) {
+      setError("Please select at least one available size");
       return;
     }
 
@@ -120,7 +179,8 @@ function Admin({ setProducts, products, onLogout }) {
       price: Number(price),
       category: category,
       description: description.trim(),
-      image: imagePreview, // Store as base64
+      images: imagePreviews, // Store array of base64 images
+      sizes: selectedSizes, // Store array of selected sizes
     };
 
     if (editingId) {
@@ -153,7 +213,15 @@ function Admin({ setProducts, products, onLogout }) {
     setPrice(product.price.toString());
     setCategory(product.category || categories[0]);
     setDescription(product.description || "");
-    setImagePreview(product.image || "");
+
+    // Backward compatibility: convert old single image to array
+    const productImages = product.images || (product.image ? [product.image] : []);
+    setImagePreviews(productImages);
+
+    // Backward compatibility: default to Free Size for old products
+    const productSizes = product.sizes || ["Free Size"];
+    setSelectedSizes(productSizes);
+
     setEditingId(product.id);
     setError("");
   };
@@ -184,7 +252,7 @@ function Admin({ setProducts, products, onLogout }) {
 
       <div className="admin-form-container">
         <h3>{editingId ? "Edit Product" : "Add New Product"}</h3>
-        
+
         <form onSubmit={handleSubmit} className="admin-form">
           <div className="form-row">
             <div className="form-group">
@@ -239,49 +307,89 @@ function Admin({ setProducts, products, onLogout }) {
           </div>
 
           <div className="form-group">
-            <label>Product Image *</label>
-            <div className="image-upload-section">
-              <div className="image-preview-container">
-                {imagePreview ? (
-                  <div className="image-preview-wrapper">
-                    <img src={imagePreview} alt="Preview" className="image-preview" />
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setImagePreview("");
-                        setImageFile(null);
-                      }}
-                      className="remove-image-btn"
-                      title="Remove image"
-                    >
-                      ✕
-                    </button>
-                  </div>
-                ) : (
-                  <div className="image-placeholder">
-                    <span>📷</span>
-                    <p>No image selected</p>
-                    <p className="placeholder-hint">Upload from your device</p>
-                  </div>
-                )}
-              </div>
-              
+            <label>Available Sizes * (Select at least one)</label>
+            <div className="size-chips-container">
+              {allSizes.map(size => (
+                <button
+                  key={size}
+                  type="button"
+                  onClick={() => toggleSize(size)}
+                  className={`size-chip-btn ${selectedSizes.includes(size) ? 'active' : ''}`}
+                >
+                  {size}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="form-group">
+            <label>Product Images * (Up to {MAX_IMAGES})</label>
+            <div className="image-upload-section-multi">
+              {imagePreviews.length > 0 ? (
+                <div className="image-previews-grid">
+                  {imagePreviews.map((preview, index) => (
+                    <div key={index} className="image-preview-item">
+                      <img src={preview} alt={`Preview ${index + 1}`} className="image-preview-thumb" />
+                      {index === 0 && (
+                        <span className="primary-image-badge">Primary</span>
+                      )}
+                      <div className="image-preview-controls">
+                        <button
+                          type="button"
+                          onClick={() => handleMoveImageUp(index)}
+                          className="reorder-btn"
+                          disabled={index === 0}
+                          title="Move up"
+                        >
+                          ▲
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleMoveImageDown(index)}
+                          className="reorder-btn"
+                          disabled={index === imagePreviews.length - 1}
+                          title="Move down"
+                        >
+                          ▼
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveImage(index)}
+                          className="remove-image-btn-small"
+                          title="Remove image"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="image-placeholder">
+                  <span>📷</span>
+                  <p>No images selected</p>
+                  <p className="placeholder-hint">Upload from your device</p>
+                </div>
+              )}
+
               <div className="image-upload-controls">
-                <label className="upload-label">
-                  📁 Choose Image from Device
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={handleImageUpload}
-                    style={{ display: 'none' }}
-                    required={!editingId}
-                  />
-                </label>
+                {imagePreviews.length < MAX_IMAGES && (
+                  <label className="upload-label">
+                    📁 {imagePreviews.length > 0 ? 'Add More Images' : 'Choose Images from Device'}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      onChange={handleImageUpload}
+                      style={{ display: 'none' }}
+                    />
+                  </label>
+                )}
                 <p className="upload-hint">
-                  Supports: JPG, PNG, WebP (Max: 5MB)
+                  {imagePreviews.length}/{MAX_IMAGES} images • Supports: JPG, PNG, WebP (Max: 5MB each)
                 </p>
                 <p className="upload-hint-mobile">
-                  📱 Works on mobile and PC
+                  📱 Works on mobile and PC • First image is the primary thumbnail
                 </p>
               </div>
             </div>
@@ -319,8 +427,11 @@ function Admin({ setProducts, products, onLogout }) {
             {products.map((product) => (
               <div key={product.id} className="admin-product-card">
                 <div className="product-image-wrapper">
-                  <img src={product.image || "https://via.placeholder.com/200"} alt={product.name} />
+                  <img src={(product.images && product.images[0]) || product.image || "https://via.placeholder.com/200"} alt={product.name} />
                   <span className="product-category-badge">{product.category}</span>
+                  {product.images && product.images.length > 1 && (
+                    <span className="image-count-badge">📷 {product.images.length}</span>
+                  )}
                 </div>
                 <div className="product-details">
                   <h4>{product.name}</h4>

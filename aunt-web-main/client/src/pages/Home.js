@@ -18,14 +18,14 @@ function Home({ products, isAdmin, adminWhatsApp = "917013831801" }) {
   const filteredProducts = products.filter(product => {
     // Filter by category
     const categoryMatch = selectedCategory === "All" || product.category === selectedCategory;
-    
+
     // Filter by search term (search in name, description, and category)
     const searchLower = searchTerm.toLowerCase();
-    const searchMatch = searchTerm === "" || 
+    const searchMatch = searchTerm === "" ||
       product.name.toLowerCase().includes(searchLower) ||
       (product.description && product.description.toLowerCase().includes(searchLower)) ||
       (product.category && product.category.toLowerCase().includes(searchLower));
-    
+
     return categoryMatch && searchMatch;
   });
 
@@ -34,7 +34,7 @@ function Home({ products, isAdmin, adminWhatsApp = "917013831801" }) {
       <Navbar isAdmin={isAdmin} onSearch={handleSearch} />
       <div className="home-container">
         <div className="hero-section">
-          <h1>Welcome to shabana styles</h1>
+          <h1>Welcome to shabana styles ✨</h1>
           <p>Discover the latest fashion trends</p>
         </div>
 
@@ -55,11 +55,11 @@ function Home({ products, isAdmin, adminWhatsApp = "917013831801" }) {
 
         <div className="products-section">
           <h2 className="section-title">
-            {searchTerm ? `Search Results for "${searchTerm}"` : 
-             (selectedCategory === "All" ? "All Products" : selectedCategory)} 
+            {searchTerm ? `Search Results for "${searchTerm}"` :
+              (selectedCategory === "All" ? "All Products" : selectedCategory)}
             <span className="product-count">({filteredProducts.length})</span>
           </h2>
-          
+
           {filteredProducts.length > 0 ? (
             <div className="products-grid">
               {filteredProducts.map((product) => (

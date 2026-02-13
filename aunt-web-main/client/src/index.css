@@ -11,7 +11,7 @@ body {
     sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background-color: #E6C7E6;
+  background-color: #fdf2f2;
 }
 
 code {
@@ -106,6 +106,12 @@ code {
   padding: 2rem;
 }
 
+@media (max-width: 768px) {
+  .home-container {
+    padding: 1rem;
+  }
+}
+
 .hero-section {
   text-align: center;
   padding: 3rem 0;
@@ -188,8 +194,9 @@ code {
 /* Products Grid */
 .products-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  gap: 2rem;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)) !important;
+  gap: 1rem;
+  width: 100%;
 }
 
 .product-card {
@@ -200,6 +207,7 @@ code {
   transition: transform 0.3s, box-shadow 0.3s;
   display: flex;
   flex-direction: column;
+  width: 100%;
 }
 
 .product-card:hover {
@@ -219,6 +227,91 @@ code {
   height: 100%;
   object-fit: cover;
 }
+
+/* Carousel Styles */
+.carousel-container {
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.carousel-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 0.3s ease;
+}
+
+.carousel-nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(0, 0, 0, 0.6);
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 35px;
+  height: 35px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s;
+  opacity: 0;
+  backdrop-filter: blur(5px);
+  z-index: 2;
+}
+
+.carousel-container:hover .carousel-nav-btn {
+  opacity: 1;
+}
+
+.carousel-nav-btn:hover {
+  background: rgba(102, 51, 153, 0.9);
+  transform: translateY(-50%) scale(1.1);
+}
+
+.carousel-prev {
+  left: 0.5rem;
+}
+
+.carousel-next {
+  right: 0.5rem;
+}
+
+.carousel-dots {
+  position: absolute;
+  bottom: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 0.5rem;
+  z-index: 2;
+}
+
+.carousel-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.5);
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s;
+  padding: 0;
+}
+
+.carousel-dot:hover {
+  background: rgba(255, 255, 255, 0.8);
+  transform: scale(1.2);
+}
+
+.carousel-dot.active {
+  background: white;
+  width: 24px;
+  border-radius: 4px;
+}
+
 
 .product-category-label {
   position: absolute;
@@ -255,7 +348,26 @@ code {
   font-size: 1.5rem;
   font-weight: bold;
   color: #663399;
-  margin-bottom: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+/* Product Sizes */
+.product-sizes-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.75rem;
+}
+
+.size-badge {
+  font-size: 0.75rem;
+  padding: 0.2rem 0.6rem;
+  background: #f0f0f0;
+  color: #555;
+  border-radius: 12px;
+  border: 1px solid #ddd;
+  font-weight: 500;
+  text-transform: uppercase;
 }
 
 /* WhatsApp Button */
@@ -604,6 +716,144 @@ code {
   margin: 0;
 }
 
+/* Size Chips in Admin */
+.size-chips-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.size-chip-btn {
+  padding: 0.5rem 1rem;
+  border: 2px solid #ddd;
+  border-radius: 20px;
+  background: white;
+  cursor: pointer;
+  font-weight: 500;
+  color: #666;
+  transition: all 0.3s ease;
+  min-width: 60px;
+}
+
+.size-chip-btn:hover {
+  border-color: #663399;
+  color: #663399;
+}
+
+.size-chip-btn.active {
+  background: #663399;
+  border-color: #663399;
+  color: white;
+  box-shadow: 0 4px 8px rgba(102, 51, 153, 0.2);
+}
+
+/* Multi-Image Upload Styles */
+.image-upload-section-multi {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.image-previews-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 1rem;
+}
+
+.image-preview-item {
+  position: relative;
+  aspect-ratio: 1;
+  border: 2px solid #ddd;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #f9f9f9;
+}
+
+.image-preview-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.primary-image-badge {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  padding: 0.25rem 0.5rem;
+  background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+  color: #2E1A47;
+  border-radius: 5px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.image-preview-controls {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.5rem;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(5px);
+}
+
+.reorder-btn {
+  flex: 1;
+  padding: 0.4rem;
+  background: rgba(102, 51, 153, 0.9);
+  color: white;
+  border: none;
+  border-radius: 3px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  transition: all 0.3s;
+}
+
+.reorder-btn:hover:not(:disabled) {
+  background: #663399;
+  transform: translateY(-2px);
+}
+
+.reorder-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.remove-image-btn-small {
+  flex: 1;
+  padding: 0.4rem;
+  background: rgba(255, 68, 68, 0.9);
+  color: white;
+  border: none;
+  border-radius: 3px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  transition: all 0.3s;
+  font-weight: 600;
+}
+
+.remove-image-btn-small:hover {
+  background: #ff4444;
+  transform: translateY(-2px);
+}
+
+.image-count-badge {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  padding: 0.25rem 0.5rem;
+  background: rgba(0, 0, 0, 0.8);
+  color: white;
+  border-radius: 5px;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+
 .form-actions {
   display: flex;
   gap: 1rem;
@@ -804,6 +1054,7 @@ code {
     font-size: 1rem;
   }
 }
+
 /* Mobile text scaling */
 @media (max-width: 768px) {
   h1 {
@@ -833,5 +1084,17 @@ code {
   .btn-whatsapp {
     font-size: 0.9rem;
     padding: 10px 14px;
+  }
+
+  /* Mobile carousel adjustments */
+  .carousel-nav-btn {
+    opacity: 1;
+    width: 30px;
+    height: 30px;
+    font-size: 0.8rem;
+  }
+
+  .image-previews-grid {
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
   }
 }
