@@ -1,0 +1,35 @@
+{
+  "rules": {
+    "products": {
+      ".read": true,
+      ".write": "root.child('users').child(auth.uid).child('admin').val() === true",
+      "$productId": {
+        ".validate": "newData.hasChildren(['id', 'name', 'price', 'category', 'image', 'description'])"
+      }
+    },
+    "users": {
+      "$uid": {
+        ".read": "auth.uid === $uid",
+        ".write": "auth.uid === $uid",
+        "admin": {
+          ".read": "root.child('users').child(auth.uid).child('admin').val() === true"
+        }
+      }
+    },
+    "orders": {
+      ".read": "auth != null",
+      ".write": "auth != null",
+      "$orderId": {
+        ".read": "auth.uid === data.child('userId').val() || root.child('users').child(auth.uid).child('admin').val() === true",
+        ".write": "auth.uid === data.child('userId').val() || (auth != null && !data.exists())",
+        "userId": {
+          ".validate": "newData.val() === auth.uid"
+        }
+      }
+    },
+    "admin": {
+      ".read": "root.child('users').child(auth.uid).child('admin').val() === true",
+      ".write": "root.child('users').child(auth.uid).child('admin').val() === true"
+    }
+  }
+}
