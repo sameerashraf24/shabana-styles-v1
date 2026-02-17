@@ -21,14 +21,31 @@ function Admin({ setProducts, products, onLogout }) {
   ];
 
   const [name, setName] = useState("");
-  const [price, setPrice] = useState("");
+  const [originalPrice, setOriginalPrice] = useState("");
+  const [discountPercent, setDiscountPercent] = useState("0");
+  const [discountedPrice, setDiscountedPrice] = useState("0"); // Calculated automatically
   const [category, setCategory] = useState(categories[0]);
   const [description, setDescription] = useState("");
+  const [fabric, setFabric] = useState("");
+  const [fit, setFit] = useState("");
   const [imagePreviews, setImagePreviews] = useState([]);
   const [selectedSizes, setSelectedSizes] = useState([]); // New state for sizes
   const [editingId, setEditingId] = useState(null);
   const [adminEmail, setAdminEmail] = useState("");
   const [error, setError] = useState("");
+
+  // Calculate discounted price whenever originalPrice or discountPercent changes
+  useEffect(() => {
+    const original = parseFloat(originalPrice) || 0;
+    const discount = parseFloat(discountPercent) || 0;
+
+    if (original > 0) {
+      const calculated = original - (original * discount / 100);
+      setDiscountedPrice(Math.round(calculated)); // Round to nearest integer for cleaner display
+    } else {
+      setDiscountedPrice(0);
+    }
+  }, [originalPrice, discountPercent]);
 
   const allSizes = ["XS", "S", "M", "L", "XL", "XXL", "Free Size"];
   const MAX_IMAGES = 5;
@@ -138,10 +155,13 @@ function Admin({ setProducts, products, onLogout }) {
 
   const resetForm = () => {
     setName("");
-    setPrice("");
+    setOriginalPrice("");
+    setDiscountPercent("0");
+    setDiscountedPrice("0");
     setCategory(categories[0]);
     setDescription("");
-    setDescription("");
+    setFabric("");
+    setFit("");
     setImagePreviews([]);
     setSelectedSizes([]); // Clear sizes
     setEditingId(null);
@@ -158,8 +178,8 @@ function Admin({ setProducts, products, onLogout }) {
       return;
     }
 
-    if (!price || Number(price) <= 0) {
-      setError("Please enter a valid price");
+    if (!originalPrice || Number(originalPrice) <= 0) {
+      setError("Please enter a valid original price");
       return;
     }
 
@@ -173,12 +193,19 @@ function Admin({ setProducts, products, onLogout }) {
       return;
     }
 
+    const finalPrice = Number(discountedPrice);
+
     const productData = {
       id: editingId || Date.now(),
       name: name.trim(),
-      price: Number(price),
+      originalPrice: Number(originalPrice),
+      discountPercent: Number(discountPercent),
+      discountedPrice: finalPrice,
+      price: finalPrice, // Keep 'price' as the selling price for compatibility
       category: category,
       description: description.trim(),
+      fabric: fabric.trim(),
+      fit: fit.trim(),
       images: imagePreviews, // Store array of base64 images
       sizes: selectedSizes, // Store array of selected sizes
     };
@@ -210,9 +237,15 @@ function Admin({ setProducts, products, onLogout }) {
 
   const handleEdit = (product) => {
     setName(product.name);
-    setPrice(product.price.toString());
+    // Backward compatibility: if originalPrice missing, assume it was the price
+    setOriginalPrice(product.originalPrice ? product.originalPrice.toString() : (product.price ? product.price.toString() : "0"));
+    setDiscountPercent(product.discountPercent ? product.discountPercent.toString() : "0");
+    // Discounted price will be calculated automatically by useEffect
+
     setCategory(product.category || categories[0]);
     setDescription(product.description || "");
+    setFabric(product.fabric || "");
+    setFit(product.fit || "");
 
     // Backward compatibility: convert old single image to array
     const productImages = product.images || (product.image ? [product.image] : []);
@@ -283,15 +316,57 @@ function Admin({ setProducts, products, onLogout }) {
 
           <div className="form-row">
             <div className="form-group">
-              <label>Price (₹) *</label>
+              <label>Original Price (₹) *</label>
               <input
                 type="number"
-                placeholder="Enter price"
-                value={price}
-                onChange={(e) => setPrice(e.target.value)}
+                placeholder="Enter MRP"
+                value={originalPrice}
+                onChange={(e) => setOriginalPrice(e.target.value)}
                 required
                 min="0"
                 step="0.01"
+              />
+            </div>
+            <div className="form-group">
+              <label>Discount (%) *</label>
+              <input
+                type="number"
+                placeholder="0"
+                value={discountPercent}
+                onChange={(e) => setDiscountPercent(e.target.value)}
+                required
+                min="0"
+                max="100"
+              />
+            </div>
+            <div className="form-group">
+              <label>Final Price (Auto)</label>
+              <input
+                type="text"
+                value={`₹ ${discountedPrice}`}
+                disabled
+                style={{ backgroundColor: '#f0f0f0', fontWeight: 'bold', color: '#03a685' }}
+              />
+            </div>
+          </div>
+
+          <div className="form-row">
+            <div className="form-group">
+              <label>Fabric</label>
+              <input
+                type="text"
+                placeholder="e.g. Cotton, Silk"
+                value={fabric}
+                onChange={(e) => setFabric(e.target.value)}
+              />
+            </div>
+            <div className="form-group">
+              <label>Fit</label>
+              <input
+                type="text"
+                placeholder="e.g. Regular, Slim"
+                value={fit}
+                onChange={(e) => setFit(e.target.value)}
               />
             </div>
           </div>
@@ -435,7 +510,14 @@ function Admin({ setProducts, products, onLogout }) {
                 </div>
                 <div className="product-details">
                   <h4>{product.name}</h4>
-                  <p className="product-price">₹{product.price}</p>
+                  <p className="product-price">
+                    ₹{product.discountedPrice || product.price}
+                    {product.discountPercent > 0 && (
+                      <span style={{ textDecoration: 'line-through', color: '#999', fontSize: '0.9em', marginLeft: '5px' }}>
+                        ₹{product.originalPrice}
+                      </span>
+                    )}
+                  </p>
                   {product.description && (
                     <p className="product-description">{product.description}</p>
                   )}

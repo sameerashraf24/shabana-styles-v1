@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 
 function ProductCard({ product, adminWhatsApp = "917013831801" }) {
   // Backward compatibility: convert old single image to array
@@ -86,56 +87,60 @@ function ProductCard({ product, adminWhatsApp = "917013831801" }) {
 
   return (
     <div className="product-card">
-      {productImages.length > 0 && (
-        <div
-          className="product-image carousel-container"
-          onTouchStart={onTouchStart}
-          onTouchMove={onTouchMove}
-          onTouchEnd={onTouchEnd}
-        >
-          <img
-            src={productImages[currentImageIndex]}
-            alt={`${product.name} ${currentImageIndex + 1}`}
-            className="carousel-image"
-          />
+      <Link to={`/product/${product.id}`} style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}>
+        {productImages.length > 0 && (
+          <div
+            className="product-image carousel-container"
+            onTouchStart={onTouchStart}
+            onTouchMove={onTouchMove}
+            onTouchEnd={onTouchEnd}
+          >
+            <img
+              src={productImages[currentImageIndex]}
+              alt={`${product.name} ${currentImageIndex + 1}`}
+              className="carousel-image"
+            />
 
-          {product.category && (
-            <span className="product-category-label">{product.category}</span>
-          )}
+            {product.category && (
+              <span className="product-category-label">{product.category}</span>
+            )}
 
-          {hasMultipleImages && (
-            <>
-              <button
-                className="carousel-nav-btn carousel-prev"
-                onClick={goToPreviousImage}
-                aria-label="Previous image"
-              >
-                ◀
-              </button>
-              <button
-                className="carousel-nav-btn carousel-next"
-                onClick={goToNextImage}
-                aria-label="Next image"
-              >
-                ▶
-              </button>
+            {hasMultipleImages && (
+              <>
+                <button
+                  className="carousel-nav-btn carousel-prev"
+                  onClick={goToPreviousImage}
+                  aria-label="Previous image"
+                >
+                  ◀
+                </button>
+                <button
+                  className="carousel-nav-btn carousel-next"
+                  onClick={goToNextImage}
+                  aria-label="Next image"
+                >
+                  ▶
+                </button>
 
-              <div className="carousel-dots">
-                {productImages.map((_, index) => (
-                  <button
-                    key={index}
-                    className={`carousel-dot ${index === currentImageIndex ? 'active' : ''}`}
-                    onClick={() => goToImage(index)}
-                    aria-label={`Go to image ${index + 1}`}
-                  />
-                ))}
-              </div>
-            </>
-          )}
-        </div>
-      )}
+                <div className="carousel-dots">
+                  {productImages.map((_, index) => (
+                    <button
+                      key={index}
+                      className={`carousel-dot ${index === currentImageIndex ? 'active' : ''}`}
+                      onClick={() => goToImage(index)}
+                      aria-label={`Go to image ${index + 1}`}
+                    />
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+        )}
+      </Link>
       <div className="product-info">
-        <h3>{product.name}</h3>
+        <Link to={`/product/${product.id}`} style={{ textDecoration: 'none', color: 'inherit' }}>
+          <h3>{product.name}</h3>
+        </Link>
 
         {/* Sizes Display */}
         <div className="product-sizes-badges">
@@ -147,7 +152,19 @@ function ProductCard({ product, adminWhatsApp = "917013831801" }) {
         {product.description && (
           <p className="product-desc">{product.description}</p>
         )}
-        <p className="product-price">₹{product.price}</p>
+        <div className="product-card-price-container">
+          <span className="product-price">₹{product.discountedPrice || product.price}</span>
+          {(product.discountPercent > 0 || product.originalPrice > product.price) && (
+            <span className="product-original-price" style={{ textDecoration: 'line-through', color: '#999', fontSize: '0.9em', marginLeft: '5px' }}>
+              ₹{product.originalPrice}
+            </span>
+          )}
+          {product.discountPercent > 0 && (
+            <span className="product-discount-badge" style={{ color: '#ff905a', fontSize: '0.8em', marginLeft: '5px' }}>
+              ({product.discountPercent}% OFF)
+            </span>
+          )}
+        </div>
         <button
           onClick={handleWhatsAppPurchase}
           className="btn-whatsapp"
@@ -155,7 +172,7 @@ function ProductCard({ product, adminWhatsApp = "917013831801" }) {
           💬 Buy via WhatsApp
         </button>
       </div>
-    </div>
+    </div >
   );
 }
 

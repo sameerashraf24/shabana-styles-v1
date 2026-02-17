@@ -3,6 +3,7 @@ import { Navigate, Route, BrowserRouter as Router, Routes } from "react-router-d
 import Admin from "./pages/Admin";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
+import ProductDetails from "./pages/ProductDetails";
 import { subscribeToProducts } from "./utils/firebaseDB";
 
 function App() {
@@ -26,26 +27,26 @@ function App() {
         } else {
           // Fallback to default products if Firebase is empty
           const defaultProducts = [
-            { 
-              id: 1, 
-              name: "Elegant Saree", 
-              price: 1500, 
+            {
+              id: 1,
+              name: "Elegant Saree",
+              price: 1500,
               category: "Sarees",
               image: "https://via.placeholder.com/300x400/FF6B9D/FFFFFF?text=Saree",
               description: "Beautiful traditional saree"
             },
-            { 
-              id: 2, 
-              name: "Stylish Kurtis", 
-              price: 999, 
+            {
+              id: 2,
+              name: "Stylish Kurtis",
+              price: 999,
               category: "Kurtis",
               image: "https://via.placeholder.com/300x400/4ECDC4/FFFFFF?text=Kurtis",
               description: "Comfortable and trendy kurtis"
             },
-            { 
-              id: 3, 
-              name: "Designer Dress", 
-              price: 1999, 
+            {
+              id: 3,
+              name: "Designer Dress",
+              price: 1999,
               category: "Dresses",
               image: "https://via.placeholder.com/300x400/95E1D3/FFFFFF?text=Dress",
               description: "Elegant designer dress"
@@ -74,7 +75,7 @@ function App() {
     // Check on mount and when storage changes
     checkAuth();
     window.addEventListener('storage', checkAuth);
-    
+
     // Also check periodically (for same-tab logout)
     const interval = setInterval(checkAuth, 1000);
 
@@ -103,10 +104,10 @@ function App() {
   // Show loading state while products are loading
   if (loading) {
     return (
-      <div style={{ 
-        display: 'flex', 
-        justifyContent: 'center', 
-        alignItems: 'center', 
+      <div style={{
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
         height: '100vh',
         fontSize: '1.2rem',
         color: '#663399',
@@ -135,27 +136,31 @@ function App() {
   return (
     <Router>
       <Routes>
-        <Route 
-          path="/" 
-          element={<Home products={products} isAdmin={isAuthenticated} adminWhatsApp={adminWhatsApp} />} 
+        <Route
+          path="/"
+          element={<Home products={products} isAdmin={isAuthenticated} adminWhatsApp={adminWhatsApp} />}
         />
-        <Route 
-          path="/login" 
+        <Route
+          path="/product/:id"
+          element={<ProductDetails products={products} adminWhatsApp={adminWhatsApp} />}
+        />
+        <Route
+          path="/login"
           element={
             isAuthenticated ? (
               <Navigate to="/admin" replace />
             ) : (
               <Login onLogin={handleLogin} />
             )
-          } 
+          }
         />
-        <Route 
-          path="/admin" 
+        <Route
+          path="/admin"
           element={
             <ProtectedRoute>
               <Admin products={products} setProducts={setProducts} onLogout={handleLogout} />
             </ProtectedRoute>
-          } 
+          }
         />
       </Routes>
     </Router>
