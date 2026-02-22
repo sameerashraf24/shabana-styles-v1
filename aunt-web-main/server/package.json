@@ -4,7 +4,7 @@
   "description": "Firebase Admin + AI Chatbot backend for Shabana Styles",
   "main": "index.js",
   "scripts": {
-    "start": "node index.js",
+    "start": "node chatbot.mjs",
     "set-admin": "node setAdmin.js",
     "start:chat": "node chatbot.mjs"
   },
