@@ -1,20 +1,27 @@
 {
   "name": "aunt-store-server",
   "version": "1.0.0",
-  "description": "Firebase Admin backend for Aunt Store",
+  "description": "Firebase Admin + AI Chatbot backend for Shabana Styles",
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
-    "set-admin": "node setAdmin.js"
+    "set-admin": "node setAdmin.js",
+    "start:chat": "node chatbot.mjs"
   },
   "keywords": [
     "firebase",
-    "admin"
+    "admin",
+    "gemini",
+    "ai",
+    "chatbot"
   ],
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@google/generative-ai": "^0.21.0",
+    "cors": "^2.8.6",
     "dotenv": "^16.6.1",
+    "express": "^4.22.1",
     "firebase-admin": "^12.7.0"
   }
 }

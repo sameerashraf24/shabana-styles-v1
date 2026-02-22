@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Navigate, Route, BrowserRouter as Router, Routes } from "react-router-dom";
+import ChatBot from "./components/ChatBot"; // 💬 AI Chatbot
 import Admin from "./pages/Admin";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
@@ -163,6 +164,10 @@ function App() {
           }
         />
       </Routes>
+
+      {/* 💜 AI Chatbot — floats on every page, receives live product data */}
+      <ChatBot products={products} />
+
     </Router>
   );
 }
