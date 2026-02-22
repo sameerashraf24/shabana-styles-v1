@@ -8,8 +8,7 @@ import ProductDetails from "./pages/ProductDetails";
 import { subscribeToProducts } from "./utils/firebaseDB";
 
 function App() {
-  // Admin WhatsApp number (Indian number: 91 + 7013831801)
-  const adminWhatsApp = "917013831801"; // ✅ Your WhatsApp number
+  const adminWhatsApp = process.env.REACT_APP_ADMIN_WHATSAPP || "917013831801";
 
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -66,24 +65,12 @@ function App() {
     }
   }, []);
 
-  // Update authentication state when localStorage changes
+  // Update authentication state (on mount and when storage changes in another tab)
   useEffect(() => {
-    const checkAuth = () => {
-      const adminToken = localStorage.getItem("adminToken");
-      setIsAuthenticated(!!adminToken);
-    };
-
-    // Check on mount and when storage changes
+    const checkAuth = () => setIsAuthenticated(!!localStorage.getItem("adminToken"));
     checkAuth();
-    window.addEventListener('storage', checkAuth);
-
-    // Also check periodically (for same-tab logout)
-    const interval = setInterval(checkAuth, 1000);
-
-    return () => {
-      window.removeEventListener('storage', checkAuth);
-      clearInterval(interval);
-    };
+    window.addEventListener("storage", checkAuth);
+    return () => window.removeEventListener("storage", checkAuth);
   }, []);
 
   const handleLogin = () => {

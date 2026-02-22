@@ -20,8 +20,6 @@ function ProductCard({ product, adminWhatsApp = "917013831801" }) {
   // Minimum swipe distance (in px)
   const minSwipeDistance = 50;
 
-  // ... (rest of helper functions same) ...
-
   const handleWhatsAppPurchase = () => {
     const productName = product.name || "Product";
     const productPrice = product.price || 0;

@@ -5,7 +5,7 @@ function Navbar({ isAdmin = false, onSearch }) {
     <nav className="navbar">
       <Link to="/" className="navbar-brand">
         <img src="/shabana-logo.jpg" alt="Shabana Styles Logo" className="navbar-logo" />
-        <h2> shabana styles   </h2>
+        <h2>Shabana Styles</h2>
       </Link>
       <div className="navbar-search">
         <input 
