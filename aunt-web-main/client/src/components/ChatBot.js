@@ -10,9 +10,8 @@ import { useEffect, useRef, useState } from "react";
 import "./ChatBot.css";
 
 // ── Backend URL ───────────────────────────────────────────────
-// This points to your local Express chatbot server.
-// Change this if you deploy the backend to a cloud server.
-const BACKEND_URL = "http://127.0.0.1:5001";
+// 🌐 Live Render backend — works for ALL visitors worldwide!
+const BACKEND_URL = "https://shabana-styles-ai.onrender.com";
 
 // ── ChatBot Component ─────────────────────────────────────────
 /**
@@ -111,7 +110,7 @@ function ChatBot({ products }) {
                 ...newMessages,
                 {
                     role: "ai",
-                    text: `Connection Error: ${error.message} 😔 \n\n1. Double-click START_CHATBOT.bat\n2. Refresh this page! 💜`,
+                    text: "Oops! Couldn't reach the AI right now 😔 Please try again in a moment 💜",
                 },
             ]);
         } finally {

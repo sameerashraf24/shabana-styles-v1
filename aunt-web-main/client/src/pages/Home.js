@@ -1,8 +1,9 @@
 import { useState } from "react";
 import Navbar from "../components/Navbar";
 import ProductCard from "../components/ProductCard";
+import ProductCardSkeleton from "../components/ProductCardSkeleton";
 
-function Home({ products, isAdmin, adminWhatsApp = "917013831801" }) {
+function Home({ products, isAdmin, loading, adminWhatsApp = "917013831801" }) {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [searchTerm, setSearchTerm] = useState("");
 
@@ -33,12 +34,12 @@ function Home({ products, isAdmin, adminWhatsApp = "917013831801" }) {
     <>
       <Navbar isAdmin={isAdmin} onSearch={handleSearch} />
       <div className="home-container">
-        <div className="hero-section">
+        <div className="hero-section animate-fade-up">
           <h1>Welcome to shabana styles ✨</h1>
           <p>Discover the latest fashion trends</p>
         </div>
 
-        <div className="category-filter-section">
+        <div className="category-filter-section animate-fade-up" style={{ animationDelay: '0.1s' }}>
           <h3>Shop by Category</h3>
           <div className="category-buttons">
             {categories.map(category => (
@@ -53,28 +54,33 @@ function Home({ products, isAdmin, adminWhatsApp = "917013831801" }) {
           </div>
         </div>
 
-        <div className="products-section">
+        <div className="products-section animate-fade-up" style={{ animationDelay: '0.2s' }}>
           <h2 className="section-title">
             {searchTerm ? `Search Results for "${searchTerm}"` :
               (selectedCategory === "All" ? "All Products" : selectedCategory)}
-            <span className="product-count">({filteredProducts.length})</span>
+            <span className="product-count">({loading ? "..." : filteredProducts.length})</span>
           </h2>
 
-          {filteredProducts.length > 0 ? (
-            <div className="products-grid">
-              {filteredProducts.map((product) => (
+          <div className="products-grid">
+            {loading ? (
+              // Show 8 skeletons while loading
+              Array(8).fill(0).map((_, index) => (
+                <ProductCardSkeleton key={index} />
+              ))
+            ) : filteredProducts.length > 0 ? (
+              filteredProducts.map((product) => (
                 <ProductCard
                   key={product.id}
                   product={product}
                   adminWhatsApp={adminWhatsApp}
                 />
-              ))}
-            </div>
-          ) : (
-            <p className="no-products">
-              {searchTerm ? `No products found matching "${searchTerm}"` : "No products found in this category."}
-            </p>
-          )}
+              ))
+            ) : (
+              <p className="no-products">
+                {searchTerm ? `No products found matching "${searchTerm}"` : "No products found in this category."}
+              </p>
+            )}
+          </div>
         </div>
       </div>
     </>

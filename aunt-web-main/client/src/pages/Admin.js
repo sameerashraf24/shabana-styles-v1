@@ -404,7 +404,7 @@ function Admin({ setProducts, products, onLogout }) {
                 <div className="image-previews-grid">
                   {imagePreviews.map((preview, index) => (
                     <div key={index} className="image-preview-item">
-                      <img src={preview} alt={`Preview ${index + 1}`} className="image-preview-thumb" />
+                      <img src={preview} alt={`Preview ${index + 1}`} className="image-preview-thumb" loading="lazy" />
                       {index === 0 && (
                         <span className="primary-image-badge">Primary</span>
                       )}
@@ -502,7 +502,7 @@ function Admin({ setProducts, products, onLogout }) {
             {products.map((product) => (
               <div key={product.id} className="admin-product-card">
                 <div className="product-image-wrapper">
-                  <img src={(product.images && product.images[0]) || product.image || "https://via.placeholder.com/200"} alt={product.name} />
+                  <img src={(product.images && product.images[0]) || product.image || "https://via.placeholder.com/200"} alt={product.name} loading="lazy" />
                   <span className="product-category-badge">{product.category}</span>
                   {product.images && product.images.length > 1 && (
                     <span className="image-count-badge">📷 {product.images.length}</span>

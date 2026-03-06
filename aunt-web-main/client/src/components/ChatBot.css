@@ -5,30 +5,30 @@
 
 /* ── Design Tokens ─────────────────────────────────────────── */
 :root {
-    --chat-primary: #7c3aed;
-    /* Main purple */
-    --chat-primary-dark: #5b21b6;
+    --chat-primary: #663399;
+    /* Original purple */
+    --chat-primary-dark: #2E1A47;
     /* Darker purple for hover */
-    --chat-accent: #ec4899;
+    --chat-accent: #A3779D;
     /* Pink accent */
-    --chat-gradient: linear-gradient(135deg, #7c3aed 0%, #ec4899 100%);
+    --chat-gradient: linear-gradient(135deg, #663399 0%, #A3779D 100%);
 
     --chat-bg: #ffffff;
     --chat-surface: #f9f5ff;
     /* Light lavender background */
-    --chat-border: #e9d5ff;
+    --chat-border: #E6C7E6;
     /* Soft purple border */
 
-    --chat-user-bg: linear-gradient(135deg, #7c3aed, #a855f7);
-    --chat-ai-bg: #f3e8ff;
+    --chat-user-bg: linear-gradient(135deg, #663399, #A3779D);
+    --chat-ai-bg: #f5f0ff;
     /* Very light purple for AI bubbles */
 
     --chat-text-primary: #1e1b4b;
     --chat-text-secondary: #6b7280;
     --chat-text-user: #ffffff;
 
-    --chat-shadow: 0 20px 60px rgba(124, 58, 237, 0.25);
-    --chat-shadow-btn: 0 8px 30px rgba(124, 58, 237, 0.4);
+    --chat-shadow: 0 20px 60px rgba(102, 51, 153, 0.25);
+    --chat-shadow-btn: 0 8px 30px rgba(102, 51, 153, 0.4);
 
     --chat-width: 360px;
     --chat-height: 520px;
@@ -47,25 +47,39 @@
 /* ── Floating Toggle Button ─────────────────────────────────── */
 .chatbot-toggle-btn {
     position: relative;
-    width: 60px;
-    height: 60px;
+    width: 64px;
+    height: 64px;
     border-radius: 50%;
     border: none;
     background: var(--chat-gradient);
     color: white;
-    font-size: 1.6rem;
+    font-size: 1.8rem;
     cursor: pointer;
     box-shadow: var(--chat-shadow-btn);
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
     display: flex;
     align-items: center;
     justify-content: center;
     outline: none;
+    animation: floatBot 3s ease-in-out infinite alternate;
+}
+
+@keyframes floatBot {
+    0% {
+        transform: translateY(0);
+        box-shadow: 0 8px 30px rgba(124, 58, 237, 0.4);
+    }
+
+    100% {
+        transform: translateY(-8px);
+        box-shadow: 0 15px 40px rgba(124, 58, 237, 0.6);
+    }
 }
 
 .chatbot-toggle-btn:hover {
-    transform: scale(1.1);
+    transform: scale(1.1) translateY(-8px);
     box-shadow: 0 12px 40px rgba(124, 58, 237, 0.55);
+    animation-play-state: paused;
 }
 
 .chatbot-toggle-btn:active {
@@ -73,7 +87,7 @@
 }
 
 .chatbot-toggle-btn--open {
-    background: linear-gradient(135deg, #5b21b6, #c026d3);
+    background: linear-gradient(135deg, #2E1A47, #A3779D);
 }
 
 .chatbot-toggle-icon {
@@ -113,21 +127,24 @@
 /* ── Chat Window ────────────────────────────────────────────── */
 .chatbot-window {
     position: absolute;
-    bottom: 74px;
+    bottom: 84px;
     /* Just above the toggle button */
     right: 0;
     width: var(--chat-width);
     height: var(--chat-height);
-    background: var(--chat-bg);
+    background: rgba(255, 255, 255, 0.85);
+    /* Glass base */
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
     border-radius: var(--chat-radius);
-    box-shadow: var(--chat-shadow);
-    border: 1px solid var(--chat-border);
+    box-shadow: 0 10px 50px rgba(124, 58, 237, 0.15);
+    border: 1px solid rgba(233, 213, 255, 0.6);
     display: flex;
     flex-direction: column;
     overflow: hidden;
 
     /* Slide-up open animation */
-    animation: chatbot-slideUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    animation: chatbot-slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes chatbot-slideUp {
