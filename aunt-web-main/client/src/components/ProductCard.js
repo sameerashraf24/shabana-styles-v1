@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 function ProductCard({ product, adminWhatsApp = "917013831801" }) {
@@ -11,6 +11,10 @@ function ProductCard({ product, adminWhatsApp = "917013831801" }) {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [touchStart, setTouchStart] = useState(null);
   const [touchEnd, setTouchEnd] = useState(null);
+
+  // Premium 3D Tilt State
+  const cardRef = useRef(null);
+  const [tiltStyle, setTiltStyle] = useState({});
 
   // Reset image index when product changes
   useEffect(() => {
@@ -81,10 +85,46 @@ function ProductCard({ product, adminWhatsApp = "917013831801" }) {
     }
   };
 
+  // Premium 3D mouse tracking tilt
+  const handleMouseMove = (e) => {
+    if (!cardRef.current) return;
+    const rect = cardRef.current.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const centerX = rect.width / 2;
+    const centerY = rect.height / 2;
+
+    // Calculate rotation (max 8 degrees for subtlety)
+    const rotateX = ((y - centerY) / centerY) * -8;
+    const rotateY = ((x - centerX) / centerX) * 8;
+
+    setTiltStyle({
+      transform: `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02) translateY(-4px)`,
+      transition: 'none',
+      boxShadow: '0 20px 40px rgba(102, 51, 153, 0.15)'
+    });
+  };
+
+  const handleMouseLeave = () => {
+    setTiltStyle({
+      transform: 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1) translateY(0)',
+      transition: 'transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.5s cubic-bezier(0.16, 1, 0.3, 1)',
+      boxShadow: '0 4px 20px rgba(0, 0, 0, 0.03)'
+    });
+  };
+
   const hasMultipleImages = productImages.length > 1;
 
+  const [imageLoaded, setImageLoaded] = useState(false);
+
   return (
-    <div className="product-card">
+    <div
+      className="product-card"
+      ref={cardRef}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      style={tiltStyle}
+    >
       <Link to={`/product/${product.id}`} style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}>
         {productImages.length > 0 && (
           <div
@@ -96,7 +136,9 @@ function ProductCard({ product, adminWhatsApp = "917013831801" }) {
             <img
               src={productImages[currentImageIndex]}
               alt={`${product.name} ${currentImageIndex + 1}`}
-              className="carousel-image"
+              className={`carousel-image ${imageLoaded ? 'img-loaded' : 'img-lazy-loading'}`}
+              loading="lazy"
+              onLoad={() => setImageLoaded(true)}
             />
 
             {product.category && (

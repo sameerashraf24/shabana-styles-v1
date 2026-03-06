@@ -13,6 +13,8 @@ function ProductDetails({ products = [], adminWhatsApp = "917013831801" }) {
     const [activeImages, setActiveImages] = useState([]);
     const [similarProducts, setSimilarProducts] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [mainImageLoaded, setMainImageLoaded] = useState(false);
+    const [loadedThumbnails, setLoadedThumbnails] = useState({});
 
     useEffect(() => {
         window.scrollTo(0, 0); // Scroll to top on route change
@@ -116,6 +118,7 @@ function ProductDetails({ products = [], adminWhatsApp = "917013831801" }) {
 
     const handleThumbnailClick = (img) => {
         setSelectedImage(img);
+        setMainImageLoaded(false); // Reset for new image
     };
 
     const handleWhatsAppPurchase = () => {
@@ -141,12 +144,48 @@ function ProductDetails({ products = [], adminWhatsApp = "917013831801" }) {
         window.open(whatsappUrl, '_blank');
     };
 
-    if (loading) return <div style={{ padding: '2rem', textAlign: 'center' }}>Loading product details...</div>;
+    if (loading) {
+        return (
+            <div className="product-details-container">
+                <div className="product-gallery">
+                    <div className="thumbnails-list">
+                        {[1, 2, 3, 4].map(i => (
+                            <div key={i} className="thumbnail skeleton" style={{ opacity: 1 }}></div>
+                        ))}
+                    </div>
+                    <div className="main-image-container skeleton" style={{ height: '500px', width: '100%' }}></div>
+                </div>
+                <div className="product-info-section">
+                    <div className="skeleton" style={{ width: '120px', height: '16px', marginBottom: '8px' }}></div>
+                    <div className="skeleton" style={{ width: '80%', height: '40px', marginBottom: '16px' }}></div>
+                    <div className="skeleton" style={{ width: '40%', height: '24px', marginBottom: '24px' }}></div>
+
+                    <div className="price-container">
+                        <div className="skeleton" style={{ width: '100px', height: '36px' }}></div>
+                    </div>
+
+                    <div className="size-selector" style={{ marginTop: '2rem' }}>
+                        <div className="skeleton" style={{ width: '100px', height: '20px', marginBottom: '12px' }}></div>
+                        <div className="size-options">
+                            {[1, 2, 3, 4, 5].map(i => (
+                                <div key={i} className="skeleton" style={{ width: '60px', height: '45px', borderRadius: '50px' }}></div>
+                            ))}
+                        </div>
+                    </div>
+
+                    <div className="action-buttons" style={{ marginTop: '2rem' }}>
+                        <div className="skeleton" style={{ width: '100%', height: '55px', borderRadius: '12px' }}></div>
+                    </div>
+                </div>
+            </div>
+        );
+    }
+
     if (!product) return <div style={{ padding: '2rem', textAlign: 'center' }}>Product not found. <Link to="/">Go Home</Link></div>;
 
     return (
         <>
-            <div className="product-details-container">
+            <div className="product-details-container animate-fade-in">
                 {/* Left Section: Images */}
                 <div className="product-gallery">
                     <div className="thumbnails-list">
@@ -155,13 +194,21 @@ function ProductDetails({ products = [], adminWhatsApp = "917013831801" }) {
                                 key={index}
                                 src={img}
                                 alt={`${product.name} thumbnail ${index}`}
-                                className={`thumbnail ${selectedImage === img ? 'active' : ''}`}
+                                className={`thumbnail ${selectedImage === img ? 'active' : ''} ${loadedThumbnails[index] ? 'img-loaded' : 'img-lazy-loading'}`}
                                 onClick={() => handleThumbnailClick(img)}
+                                loading="lazy"
+                                onLoad={() => setLoadedThumbnails(prev => ({ ...prev, [index]: true }))}
                             />
                         ))}
                     </div>
                     <div className="main-image-container">
-                        <img src={selectedImage} alt={product.name} className="main-image" />
+                        <img
+                            src={selectedImage}
+                            alt={product.name}
+                            className={`main-image ${mainImageLoaded ? 'img-loaded' : 'img-lazy-loading'}`}
+                            loading="lazy"
+                            onLoad={() => setMainImageLoaded(true)}
+                        />
                     </div>
                 </div>
 

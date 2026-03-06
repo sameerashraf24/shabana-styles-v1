@@ -1,0 +1,41 @@
+# ============================================================
+# Shabana Styles — Root .gitignore
+# ============================================================
+
+# --- SECRET FILES (NEVER commit these!) ---
+server/.env
+server/.env.local
+server/.env.*.local
+server/serviceAccountKey.json
+server/*-serviceAccountKey.json
+
+# --- Dependencies ---
+node_modules/
+server/node_modules/
+client/node_modules/
+
+# --- React build output ---
+client/build/
+client/.env
+client/.env.local
+client/.env.*.local
+
+# --- Firebase local cache ---
+.firebase/
+.firebaserc
+
+# --- Logs ---
+*.log
+npm-debug.log*
+logs/
+
+# --- OS files ---
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# --- IDE ---
+.vscode/
+.idea/
+*.swp
+*.swo

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Navigate, Route, BrowserRouter as Router, Routes } from "react-router-dom";
-import ChatBot from "./components/ChatBot"; // 💬 AI Chatbot
+import ChatBot from "./components/ChatBot.js"; // 💬 AI Chatbot
 import Admin from "./pages/Admin";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
@@ -89,48 +89,16 @@ function App() {
     return children;
   };
 
-  // Show loading state while products are loading
-  if (loading) {
-    return (
-      <div style={{
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        height: '100vh',
-        fontSize: '1.2rem',
-        color: '#663399',
-        flexDirection: 'column',
-        gap: '1rem'
-      }}>
-        <div style={{
-          width: '50px',
-          height: '50px',
-          border: '4px solid #E6C7E6',
-          borderTop: '4px solid #663399',
-          borderRadius: '50%',
-          animation: 'spin 1s linear infinite'
-        }}></div>
-        <p>Loading products...</p>
-        <style>{`
-          @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-          }
-        `}</style>
-      </div>
-    );
-  }
-
   return (
     <Router>
       <Routes>
         <Route
           path="/"
-          element={<Home products={products} isAdmin={isAuthenticated} adminWhatsApp={adminWhatsApp} />}
+          element={<Home products={products} isAdmin={isAuthenticated} loading={loading} adminWhatsApp={adminWhatsApp} />}
         />
         <Route
           path="/product/:id"
-          element={<ProductDetails products={products} adminWhatsApp={adminWhatsApp} />}
+          element={<ProductDetails products={products} loading={loading} adminWhatsApp={adminWhatsApp} />}
         />
         <Route
           path="/login"
