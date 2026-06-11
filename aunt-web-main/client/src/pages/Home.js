@@ -1,7 +1,7 @@
 import { useState } from "react";
 import Navbar from "../components/Navbar";
 import ProductCard from "../components/ProductCard";
-import ProductCardSkeleton from "../components/ProductCardSkeleton";
+import ProductCardSkeleton from "./ProductCardSkeleton.js";
 
 function Home({ products, isAdmin, loading, adminWhatsApp = "917013831801" }) {
   const [selectedCategory, setSelectedCategory] = useState("All");

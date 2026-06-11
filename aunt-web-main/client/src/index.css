@@ -366,9 +366,23 @@ code {
 /* Products Grid */
 .products-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)) !important;
+  grid-template-columns: repeat(4, 1fr);
   gap: 2rem;
   width: 100%;
+}
+
+@media (max-width: 1199px) {
+  .products-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .products-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
 }
 
 .product-card {
@@ -526,6 +540,12 @@ code {
   display: flex;
   flex-direction: column;
   flex-grow: 1;
+}
+
+@media (max-width: 768px) {
+  .product-info {
+    padding: 0.75rem;
+  }
 }
 
 .product-info h3 {
@@ -1278,8 +1298,9 @@ code {
   }
 
   .btn-whatsapp {
-    font-size: 0.9rem;
-    padding: 10px 14px;
+    font-size: 0.85rem;
+    padding: 8px 10px;
+    gap: 0.25rem;
   }
 
   /* Mobile carousel adjustments */
