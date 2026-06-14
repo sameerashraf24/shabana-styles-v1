@@ -1,6 +1,11 @@
 import { Link } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import { useCart } from "../context/CartContext";
 
 function Navbar({ isAdmin = false, onSearch }) {
+  const { cartCount } = useCart();
+  const { currentUser, userProfile, logout } = useAuth();
+
   return (
     <nav className="navbar">
       <Link to="/" className="navbar-brand">
@@ -17,10 +22,30 @@ function Navbar({ isAdmin = false, onSearch }) {
       </div>
       <div className="navbar-links">
         <Link to="/" className="nav-link">Home</Link>
+        <Link to="/cart" className="nav-link cart-link" aria-label={`Cart, ${cartCount} items`}>
+          <span className="cart-icon">🛒</span>
+          {cartCount > 0 && (
+            <span className="cart-badge">{cartCount}</span>
+          )}
+        </Link>
+
+        {currentUser ? (
+          <>
+            <Link to="/account" className="nav-link">{userProfile?.name ? `Hi, ${userProfile.name.split(' ')[0]}` : 'My Account'}</Link>
+            <Link to="/account/orders" className="nav-link">My Orders</Link>
+            <button className="nav-link link-button" onClick={logout}>Logout</button>
+          </>
+        ) : (
+          <>
+            <Link to="/login" className="nav-link">Login</Link>
+            <Link to="/register" className="nav-link">Register</Link>
+          </>
+        )}
+
         {isAdmin ? (
           <Link to="/admin" className="nav-link">Admin Panel</Link>
         ) : (
-          <Link to="/login" className="nav-link">Admin Login</Link>
+          <Link to="/admin-login" className="nav-link">Admin Login</Link>
         )}
       </div>
     </nav>

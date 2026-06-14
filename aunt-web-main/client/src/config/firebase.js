@@ -1,6 +1,7 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
 import { getDatabase } from 'firebase/database';
+import { getFirestore } from 'firebase/firestore';
 
 // Firebase configuration for Shabana Styles project
 const firebaseConfig = {
@@ -22,5 +23,8 @@ export const database = getDatabase(app);
 
 // Initialize Authentication
 export const auth = getAuth(app);
+
+// Initialize Firestore (for users collection and future usage)
+export const firestore = getFirestore(app);
 
 export default app;

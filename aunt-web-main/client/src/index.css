@@ -224,6 +224,53 @@ code {
   width: 100%;
 }
 
+.cart-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.5rem 0.75rem !important;
+}
+
+.cart-link::after {
+  display: none;
+}
+
+.cart-icon {
+  font-size: 1.25rem;
+  line-height: 1;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cart-link:hover .cart-icon {
+  transform: scale(1.15);
+}
+
+.cart-badge {
+  position: absolute;
+  top: -2px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  background: linear-gradient(135deg, var(--color-purple) 0%, var(--color-purple-dark) 100%);
+  color: white;
+  font-size: 0.7rem;
+  font-weight: 700;
+  border-radius: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(102, 51, 153, 0.4);
+  animation: badgePop 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes badgePop {
+  0% { transform: scale(0.5); opacity: 0; }
+  70% { transform: scale(1.15); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
 /* Home */
 .home-container {
   max-width: 1200px;
@@ -587,6 +634,45 @@ code {
 }
 
 /* WhatsApp Button */
+.btn-add-cart {
+  width: 100%;
+  padding: 0.75rem;
+  margin-bottom: 0.5rem;
+  background: linear-gradient(135deg, rgba(102, 51, 153, 0.9) 0%, rgba(46, 26, 71, 0.95) 100%);
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 4px 16px rgba(102, 51, 153, 0.2);
+}
+
+.btn-add-cart:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(102, 51, 153, 0.35);
+  background: linear-gradient(135deg, var(--color-purple) 0%, var(--color-purple-dark) 100%);
+}
+
+.btn-add-cart-success {
+  background: linear-gradient(135deg, #03a685 0%, #028a6e 100%) !important;
+  box-shadow: 0 4px 16px rgba(3, 166, 133, 0.3) !important;
+  animation: addCartPulse 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes addCartPulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.03); }
+  100% { transform: scale(1); }
+}
+
 .btn-whatsapp {
   width: 100%;
   padding: 0.75rem;
@@ -1301,6 +1387,11 @@ code {
     font-size: 0.85rem;
     padding: 8px 10px;
     gap: 0.25rem;
+  }
+
+  .btn-add-cart {
+    font-size: 0.85rem;
+    padding: 8px 10px;
   }
 
   /* Mobile carousel adjustments */

@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import ProductCard from '../components/ProductCard'; // Assuming we can reuse it or need to slightly modify it for "Similar Products"
+import ProductCard from '../components/ProductCard';
+import { useCart } from '../context/CartContext';
 import { getProductById, getSimilarProducts } from '../data/products';
 import '../styles/ProductDetails.css';
 
 function ProductDetails({ products = [], adminWhatsApp = "917013831801" }) {
+    const { addToCart } = useCart();
     const { id } = useParams();
     const [product, setProduct] = useState(null);
     const [activeColor, setActiveColor] = useState(null);
@@ -15,6 +17,8 @@ function ProductDetails({ products = [], adminWhatsApp = "917013831801" }) {
     const [loading, setLoading] = useState(true);
     const [mainImageLoaded, setMainImageLoaded] = useState(false);
     const [loadedThumbnails, setLoadedThumbnails] = useState({});
+    const [sizeToast, setSizeToast] = useState(false);
+    const [addedFeedback, setAddedFeedback] = useState(false);
 
     useEffect(() => {
         window.scrollTo(0, 0); // Scroll to top on route change
@@ -144,6 +148,20 @@ function ProductDetails({ products = [], adminWhatsApp = "917013831801" }) {
         window.open(whatsappUrl, '_blank');
     };
 
+    const handleAddToCart = () => {
+        if (!product) return;
+
+        if (!activeSize) {
+            setSizeToast(true);
+            setTimeout(() => setSizeToast(false), 3000);
+            return;
+        }
+
+        addToCart(product, activeSize);
+        setAddedFeedback(true);
+        setTimeout(() => setAddedFeedback(false), 1800);
+    };
+
     if (loading) {
         return (
             <div className="product-details-container">
@@ -185,6 +203,11 @@ function ProductDetails({ products = [], adminWhatsApp = "917013831801" }) {
 
     return (
         <>
+            {sizeToast && (
+                <div className="cart-toast" role="alert">
+                    Please select a size
+                </div>
+            )}
             <div className="product-details-container animate-fade-in">
                 {/* Left Section: Images */}
                 <div className="product-gallery">
@@ -279,6 +302,12 @@ function ProductDetails({ products = [], adminWhatsApp = "917013831801" }) {
 
                     {/* Action Buttons */}
                     <div className="action-buttons">
+                        <button
+                            className={`btn-add-cart ${addedFeedback ? 'btn-add-cart-success' : ''}`}
+                            onClick={handleAddToCart}
+                        >
+                            {addedFeedback ? '✓ Added to Cart' : 'Add to Cart'}
+                        </button>
                         <button className="btn-buy-now" onClick={handleWhatsAppPurchase}>
                             <span>💬</span> Buy via WhatsApp
                         </button>

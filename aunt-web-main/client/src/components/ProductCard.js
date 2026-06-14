@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useCart } from '../context/CartContext';
 
 function ProductCard({ product, adminWhatsApp = "917013831801" }) {
+  const { addToCart } = useCart();
   // Backward compatibility: convert old single image to array
   const productImages = product.images || (product.image ? [product.image] : []);
 
@@ -116,6 +118,16 @@ function ProductCard({ product, adminWhatsApp = "917013831801" }) {
   const hasMultipleImages = productImages.length > 1;
 
   const [imageLoaded, setImageLoaded] = useState(false);
+  const [addedFeedback, setAddedFeedback] = useState(false);
+
+  const handleAddToCart = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const defaultSize = productSizes[0] || 'Free Size';
+    addToCart(product, defaultSize);
+    setAddedFeedback(true);
+    setTimeout(() => setAddedFeedback(false), 1800);
+  };
 
   return (
     <div
@@ -205,6 +217,12 @@ function ProductCard({ product, adminWhatsApp = "917013831801" }) {
             </span>
           )}
         </div>
+        <button
+          onClick={handleAddToCart}
+          className={`btn-add-cart ${addedFeedback ? 'btn-add-cart-success' : ''}`}
+        >
+          {addedFeedback ? '✓ Added to Cart' : 'Add to Cart'}
+        </button>
         <button
           onClick={handleWhatsAppPurchase}
           className="btn-whatsapp"

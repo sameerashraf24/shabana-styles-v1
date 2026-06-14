@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import AdminOrders from "../components/AdminOrders";
 import { addProductToFirebase, deleteProductFromFirebase, updateProductInFirebase } from '../utils/firebaseDB';
+import "../styles/AdminOrders.css";
 
 function Admin({ setProducts, products, onLogout }) {
   // Categories for clothes
@@ -33,6 +35,7 @@ function Admin({ setProducts, products, onLogout }) {
   const [editingId, setEditingId] = useState(null);
   const [adminEmail, setAdminEmail] = useState("");
   const [error, setError] = useState("");
+  const [activeTab, setActiveTab] = useState("products");
 
   // Calculate discounted price whenever originalPrice or discountPercent changes
   useEffect(() => {
@@ -283,6 +286,27 @@ function Admin({ setProducts, products, onLogout }) {
         </button>
       </div>
 
+      <div className="admin-tabs">
+        <button
+          type="button"
+          className={`admin-tab ${activeTab === 'products' ? 'active' : ''}`}
+          onClick={() => setActiveTab('products')}
+        >
+          Products
+        </button>
+        <button
+          type="button"
+          className={`admin-tab ${activeTab === 'orders' ? 'active' : ''}`}
+          onClick={() => setActiveTab('orders')}
+        >
+          Orders
+        </button>
+      </div>
+
+      {activeTab === 'orders' ? (
+        <AdminOrders />
+      ) : (
+      <>
       <div className="admin-form-container">
         <h3>{editingId ? "Edit Product" : "Add New Product"}</h3>
 
@@ -535,6 +559,8 @@ function Admin({ setProducts, products, onLogout }) {
           </div>
         )}
       </div>
+      </>
+      )}
     </div>
   );
 }

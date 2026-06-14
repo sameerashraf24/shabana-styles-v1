@@ -261,6 +261,7 @@
 }
 
 .btn-add-cart-dummy,
+.btn-add-cart,
 .btn-buy-now {
     flex: 1;
     padding: 1rem;
@@ -271,6 +272,67 @@
     cursor: pointer;
     transition: opacity 0.2s;
     border: none;
+}
+
+.btn-add-cart,
+.btn-add-cart-dummy {
+    background: linear-gradient(135deg, rgba(102, 51, 153, 0.95) 0%, var(--color-purple-dark) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-size: 0.95rem;
+    border-radius: 12px;
+    padding: 1.2rem;
+    box-shadow: 0 4px 20px rgba(102, 51, 153, 0.25);
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    text-transform: none;
+    letter-spacing: 0.25px;
+}
+
+.btn-add-cart:hover,
+.btn-add-cart-dummy:hover {
+    transform: translateY(-4px) scale(1.02);
+    box-shadow: 0 10px 30px rgba(102, 51, 153, 0.35);
+}
+
+.btn-add-cart-success {
+    background: linear-gradient(135deg, #03a685 0%, #028a6e 100%) !important;
+    box-shadow: 0 4px 20px rgba(3, 166, 133, 0.3) !important;
+}
+
+.cart-toast {
+    position: fixed;
+    top: 90px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2000;
+    padding: 0.85rem 1.75rem;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    color: var(--color-purple-dark);
+    border: 1px solid rgba(102, 51, 153, 0.15);
+    border-radius: 50px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    box-shadow: 0 8px 32px rgba(102, 51, 153, 0.15);
+    animation: toastSlideIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes toastSlideIn {
+    from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(-12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
 }
 
 .btn-add-cart-dummy {

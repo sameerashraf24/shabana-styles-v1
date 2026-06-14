@@ -1,11 +1,22 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Navigate, Route, BrowserRouter as Router, Routes } from "react-router-dom";
 import ChatBot from "./components/ChatBot.js"; // 💬 AI Chatbot
+import ProtectedRoute from './components/ProtectedRoute';
+import { AuthProvider } from './context/AuthContext';
+import Account from "./pages/Account";
 import Admin from "./pages/Admin";
+import CustomerLogin from "./pages/CustomerLogin";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
+import MyOrders from "./pages/MyOrders";
 import ProductDetails from "./pages/ProductDetails";
+import Register from "./pages/Register";
 import { subscribeToProducts } from "./utils/firebaseDB";
+
+const Cart = lazy(() => import("./pages/Cart"));
+const Checkout = lazy(() => import("./pages/Checkout"));
+const OrderSuccess = lazy(() => import("./pages/OrderSuccess"));
+const OrderDetails = lazy(() => import("./pages/OrderDetails"));
 
 function App() {
   const adminWhatsApp = process.env.REACT_APP_ADMIN_WHATSAPP || "917013831801";
@@ -81,15 +92,16 @@ function App() {
     setIsAuthenticated(false);
   };
 
-  const ProtectedRoute = ({ children }) => {
+  const AdminProtected = ({ children }) => {
     const adminToken = localStorage.getItem("adminToken");
     if (!adminToken) {
-      return <Navigate to="/login" replace />;
+      return <Navigate to="/admin-login" replace />;
     }
     return children;
   };
 
   return (
+    <AuthProvider>
     <Router>
       <Routes>
         <Route
@@ -100,8 +112,13 @@ function App() {
           path="/product/:id"
           element={<ProductDetails products={products} loading={loading} adminWhatsApp={adminWhatsApp} />}
         />
+        {/* Customer auth routes */}
+        <Route path="/login" element={<CustomerLogin />} />
+        <Route path="/register" element={<Register />} />
+
+        {/* Admin login kept at /admin-login for clarity */}
         <Route
-          path="/login"
+          path="/admin-login"
           element={
             isAuthenticated ? (
               <Navigate to="/admin" replace />
@@ -113,8 +130,60 @@ function App() {
         <Route
           path="/admin"
           element={
-            <ProtectedRoute>
+            <AdminProtected>
               <Admin products={products} setProducts={setProducts} onLogout={handleLogout} />
+            </AdminProtected>
+          }
+        />
+        <Route
+          path="/cart"
+          element={
+            <Suspense fallback={<div className="cart-page" style={{ padding: '3rem', textAlign: 'center' }}>Loading cart...</div>}>
+              <Cart isAdmin={isAuthenticated} />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/checkout"
+          element={
+            <ProtectedRoute>
+              <Suspense fallback={<div className="cart-page" style={{ padding: '3rem', textAlign: 'center' }}>Loading...</div>}>
+                <Checkout isAdmin={isAuthenticated} />
+              </Suspense>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/order-success"
+          element={
+            <Suspense fallback={<div className="order-page" style={{ padding: '3rem', textAlign: 'center' }}>Loading...</div>}>
+              <OrderSuccess isAdmin={isAuthenticated} />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/order/:orderId"
+          element={
+            <Suspense fallback={<div className="order-page" style={{ padding: '3rem', textAlign: 'center' }}>Loading...</div>}>
+              <OrderDetails isAdmin={isAuthenticated} />
+            </Suspense>
+          }
+        />
+
+        {/* Protected account routes */}
+        <Route
+          path="/account"
+          element={
+            <ProtectedRoute>
+              <Account />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/account/orders"
+          element={
+            <ProtectedRoute>
+              <MyOrders />
             </ProtectedRoute>
           }
         />
@@ -122,8 +191,8 @@ function App() {
 
       {/* 💜 AI Chatbot — floats on every page, receives live product data */}
       <ChatBot products={products} />
-
     </Router>
+    </AuthProvider>
   );
 }
 

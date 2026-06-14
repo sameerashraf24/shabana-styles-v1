@@ -1,0 +1,203 @@
+.admin-orders-section {
+  margin-top: 2rem;
+  background: white;
+  border-radius: 16px;
+  padding: 2rem;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+}
+
+.admin-orders-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.admin-orders-header h3 {
+  margin: 0;
+  color: var(--color-purple-dark);
+}
+
+.order-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.order-filter-btn {
+  padding: 0.45rem 1rem;
+  border: 1px solid rgba(102, 51, 153, 0.15);
+  background: white;
+  border-radius: 50px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--color-purple-dark);
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+
+.order-filter-btn:hover {
+  background: rgba(230, 199, 230, 0.3);
+  border-color: var(--color-purple);
+}
+
+.order-filter-btn.active {
+  background: linear-gradient(135deg, var(--color-purple) 0%, var(--color-purple-dark) 100%);
+  color: white;
+  border-color: transparent;
+}
+
+.admin-orders-table-wrapper {
+  overflow-x: auto;
+  border-radius: 12px;
+  border: 1px solid rgba(102, 51, 153, 0.08);
+}
+
+.admin-orders-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.admin-orders-table thead {
+  background: rgba(230, 199, 230, 0.2);
+}
+
+.admin-orders-table th {
+  padding: 0.85rem 1rem;
+  text-align: left;
+  font-weight: 600;
+  color: var(--color-purple-dark);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+.admin-orders-table td {
+  padding: 0.85rem 1rem;
+  border-top: 1px solid rgba(102, 51, 153, 0.06);
+  color: #444;
+  vertical-align: middle;
+}
+
+.admin-orders-table tbody tr {
+  transition: background 0.2s;
+}
+
+.admin-orders-table tbody tr:hover {
+  background: rgba(230, 199, 230, 0.08);
+}
+
+.order-id-cell {
+  font-family: monospace;
+  font-weight: 600;
+  color: var(--color-purple);
+  white-space: nowrap;
+}
+
+.amount-cell {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.date-cell {
+  white-space: nowrap;
+  color: #666;
+  font-size: 0.85rem;
+}
+
+.payment-badge,
+.order-badge {
+  display: inline-block;
+  padding: 0.25rem 0.65rem;
+  border-radius: 50px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.payment-pending { background: #fef3c7; color: #d97706; }
+.payment-paid { background: #d1fae5; color: #059669; }
+.payment-failed { background: #fee2e2; color: #dc2626; }
+
+.order-pending { background: #fef3c7; color: #d97706; }
+.order-processing { background: #dbeafe; color: #2563eb; }
+.order-shipped { background: #ede9fe; color: #7c3aed; }
+.order-delivered { background: #d1fae5; color: #059669; }
+
+.order-status-select {
+  padding: 0.4rem 0.6rem;
+  border: 1px solid rgba(102, 51, 153, 0.15);
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-family: inherit;
+  color: var(--color-purple-dark);
+  background: white;
+  cursor: pointer;
+  min-width: 120px;
+}
+
+.order-status-select:focus {
+  outline: none;
+  border-color: var(--color-purple);
+}
+
+.admin-orders-loading {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.admin-order-row {
+  border-radius: 8px;
+}
+
+.admin-tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 2px solid rgba(102, 51, 153, 0.1);
+  padding-bottom: 0;
+}
+
+.admin-tab {
+  padding: 0.75rem 1.5rem;
+  border: none;
+  background: none;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-purple-light);
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -2px;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+
+.admin-tab:hover {
+  color: var(--color-purple);
+}
+
+.admin-tab.active {
+  color: var(--color-purple-dark);
+  border-bottom-color: var(--color-purple);
+}
+
+@media (max-width: 768px) {
+  .admin-orders-section {
+    padding: 1rem;
+  }
+
+  .admin-orders-table {
+    font-size: 0.8rem;
+  }
+
+  .admin-orders-table th,
+  .admin-orders-table td {
+    padding: 0.6rem 0.5rem;
+  }
+}
