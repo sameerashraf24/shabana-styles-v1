@@ -102,6 +102,23 @@ export async function updatePaymentStatus(orderId, paymentStatus) {
   }
 }
 
+export async function updatePaymentDetails(orderId, paymentData = {}) {
+  try {
+    const orderRef = ref(database, `${ORDERS_PATH}/${orderId}`);
+    const payload = {
+      paymentStatus: paymentData.paymentStatus || PAYMENT_STATUS.PENDING,
+      razorpay_payment_id: paymentData.razorpay_payment_id || null,
+      razorpay_order_id: paymentData.razorpay_order_id || null,
+      razorpay_signature: paymentData.razorpay_signature || null,
+    };
+    await update(orderRef, payload);
+    return true;
+  } catch (error) {
+    console.error('Error updating payment details:', error);
+    return false;
+  }
+}
+
 export function subscribeToOrders(callback) {
   try {
     const ordersRef = ref(database, ORDERS_PATH);

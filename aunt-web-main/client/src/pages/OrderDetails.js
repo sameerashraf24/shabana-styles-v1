@@ -148,6 +148,30 @@ function OrderDetails({ isAdmin = false }) {
               </div>
             </section>
 
+            { (order.razorpay_payment_id || order.razorpay_order_id) && (
+              <section className="order-card">
+                <h2>Payment Details</h2>
+                <div className="order-info-list">
+                  <div className="order-info-row">
+                    <span>Payment Status</span>
+                    <span>{order.paymentStatus}</span>
+                  </div>
+                  {order.razorpay_payment_id && (
+                    <div className="order-info-row">
+                      <span>Razorpay Payment ID</span>
+                      <span>{order.razorpay_payment_id}</span>
+                    </div>
+                  )}
+                  {order.razorpay_order_id && (
+                    <div className="order-info-row">
+                      <span>Razorpay Order ID</span>
+                      <span>{order.razorpay_order_id}</span>
+                    </div>
+                  )}
+                </div>
+              </section>
+            )}
+
             <section className="order-card">
               <h2>Order Summary</h2>
               <div className="order-info-list">

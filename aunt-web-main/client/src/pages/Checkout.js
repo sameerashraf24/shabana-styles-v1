@@ -5,6 +5,7 @@ import OrderSummary from '../components/OrderSummary';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { placeOrder, SHIPPING_COST } from '../services/orderService';
+import { initiatePayment } from '../services/paymentService';
 import '../styles/Cart.css';
 import '../styles/Checkout.css';
 import {
@@ -59,16 +60,29 @@ function Checkout({ isAdmin = false }) {
         user: currentUser,
       });
 
-      clearCart();
-
-      navigate('/order-success', {
-        replace: true,
-        state: {
-          orderId: order.orderId,
-          customerName: order.customerName,
-          total: order.total,
-        },
+      // Initiate Razorpay flow (server will verify and update Firebase)
+      const paymentResult = await initiatePayment(order, {
+        name: customer.customerName || customer.fullName || '',
+        email: customer.email || '',
+        contact: customer.phone || '',
       });
+
+      if (paymentResult.success) {
+        // Payment verified by backend -> clear cart and navigate success
+        clearCart();
+        navigate('/order-success', {
+          replace: true,
+          state: {
+            orderId: order.orderId,
+            customerName: order.customerName,
+            total: order.total,
+          },
+        });
+      } else {
+        // Payment failed or cancelled - keep cart intact
+        console.warn('Payment failed or cancelled:', paymentResult.message);
+        setSubmitError(paymentResult.message || 'Payment failed. Please try again.');
+      }
     } catch (err) {
       console.error('Order placement failed:', err);
       setSubmitError('Unable to place your order. Please try again.');
