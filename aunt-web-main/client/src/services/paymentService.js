@@ -11,7 +11,8 @@ async function loadRazorpayScript() {
   });
 }
 
-const BACKEND_URL = process.env.REACT_APP_API_BASE_URL || 'http://localhost:5001';
+const BACKEND_URL =
+  process.env.REACT_APP_API_BASE_URL || 'https://shabana-styles-ai.onrender.com';
 
 export async function initiatePayment(order, prefill = {}) {
   if (!order || !order.orderId) throw new Error('Invalid order for payment');
