@@ -4,9 +4,10 @@ import { useAuth } from '../context/AuthContext';
 import '../styles/Checkout.css';
 
 function Account() {
-  const { userProfile, logout } = useAuth();
+  const { userProfile, logout, currentUser, sendVerificationEmail } = useAuth();
 
   const createdAt = userProfile?.createdAt && userProfile.createdAt.toDate ? userProfile.createdAt.toDate().toLocaleDateString('en-IN') : '—';
+  const verified = currentUser?.emailVerified === true;
 
   return (
     <>
@@ -21,14 +22,28 @@ function Account() {
                 <div className="profile-row"><strong>Name:</strong> <span>{userProfile?.name || '—'}</span></div>
                 <div className="profile-row"><strong>Email:</strong> <span>{userProfile?.email || '—'}</span></div>
                 <div className="profile-row"><strong>Phone:</strong> <span>{userProfile?.phone || '—'}</span></div>
+                <div className="profile-row"><strong>Verification:</strong> <span>{verified ? 'Verified ✅' : 'Not Verified ⚠️'}</span></div>
                 <div className="profile-row"><strong>Member since:</strong> <span>{createdAt}</span></div>
               </div>
 
               <div className="profile-card">
                 <h3>Quick Links</h3>
                 <ul>
+                  <li><Link to="/account/edit" className="link-button">Edit Profile</Link></li>
                   <li><Link to="/account/orders">My Orders</Link></li>
                   <li><button className="link-button" onClick={logout}>Logout</button></li>
+                  {!verified && (
+                    <li>
+                      <button className="link-button" onClick={async () => {
+                        try {
+                          await sendVerificationEmail();
+                          alert('Verification email resent.');
+                        } catch (err) {
+                          alert('Unable to resend verification email.');
+                        }
+                      }}>Resend Verification Email</button>
+                    </li>
+                  )}
                 </ul>
               </div>
             </div>

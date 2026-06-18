@@ -42,10 +42,9 @@ function Navbar({ isAdmin = false, onSearch }) {
           </>
         )}
 
-        {isAdmin ? (
+        {/* Only show admin panel link for authenticated admins. Do not expose admin login to customers. */}
+        {(isAdmin || userProfile?.role === 'admin') && (
           <Link to="/admin" className="nav-link">Admin Panel</Link>
-        ) : (
-          <Link to="/admin-login" className="nav-link">Admin Login</Link>
         )}
       </div>
     </nav>

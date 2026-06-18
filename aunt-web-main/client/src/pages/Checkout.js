@@ -18,7 +18,7 @@ import {
 function Checkout({ isAdmin = false }) {
   const navigate = useNavigate();
   const { cartItems, cartTotal, clearCart } = useCart();
-  const { currentUser } = useAuth();
+  const { currentUser, sendVerificationEmail } = useAuth();
 
   const [form, setForm] = useState(INITIAL_CHECKOUT_FORM);
   const [errors, setErrors] = useState({});
@@ -43,6 +43,12 @@ function Checkout({ isAdmin = false }) {
   const handlePlaceOrder = async (e) => {
     e.preventDefault();
     setSubmitError('');
+
+    // Prevent unverified users from placing orders
+    if (currentUser && currentUser.emailVerified === false) {
+      setSubmitError('Please verify your email before placing orders.');
+      return;
+    }
 
     const validationErrors = validateCheckoutForm(form);
     if (hasValidationErrors(validationErrors)) {
@@ -248,10 +254,24 @@ function Checkout({ isAdmin = false }) {
 
             {submitError && <div className="checkout-submit-error">{submitError}</div>}
 
+            {currentUser && currentUser.emailVerified === false && (
+              <div className="verification-warning" style={{ marginBottom: '1rem' }}>
+                <p>Please verify your email before placing orders.</p>
+                <button type="button" className="link-button" onClick={async () => {
+                  try {
+                    await sendVerificationEmail();
+                    setSubmitError('Verification email sent.');
+                  } catch (err) {
+                    setSubmitError('Unable to send verification email.');
+                  }
+                }}>Resend Verification Email</button>
+              </div>
+            )}
+
             <button
               type="submit"
               className="btn-place-order"
-              disabled={submitting}
+              disabled={submitting || (currentUser && currentUser.emailVerified === false)}
             >
               {submitting ? 'Placing Order...' : 'Place Order'}
             </button>

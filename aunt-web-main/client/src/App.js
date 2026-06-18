@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Navigate, Route, BrowserRouter as Router, Routes } from "react-router-dom";
 import ChatBot from "./components/ChatBot.js"; // 💬 AI Chatbot
+import Footer from './components/Footer';
 import ProtectedRoute from './components/ProtectedRoute';
 import { AuthProvider } from './context/AuthContext';
 import Account from "./pages/Account";
@@ -17,6 +18,11 @@ const Cart = lazy(() => import("./pages/Cart"));
 const Checkout = lazy(() => import("./pages/Checkout"));
 const OrderSuccess = lazy(() => import("./pages/OrderSuccess"));
 const OrderDetails = lazy(() => import("./pages/OrderDetails"));
+const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
+const TermsAndConditions = lazy(() => import("./pages/TermsAndConditions"));
+const RefundPolicy = lazy(() => import("./pages/RefundPolicy"));
+const ShippingPolicy = lazy(() => import("./pages/ShippingPolicy"));
+const ContactUs = lazy(() => import("./pages/ContactUs"));
 
 function App() {
   const adminWhatsApp = process.env.REACT_APP_ADMIN_WHATSAPP || "917013831801";
@@ -116,6 +122,13 @@ function App() {
         <Route path="/login" element={<CustomerLogin />} />
         <Route path="/register" element={<Register />} />
 
+        {/* Legal & contact pages */}
+        <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+        <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
+        <Route path="/refund-policy" element={<RefundPolicy />} />
+        <Route path="/shipping-policy" element={<ShippingPolicy />} />
+        <Route path="/contact-us" element={<ContactUs />} />
+
         {/* Admin login kept at /admin-login for clarity */}
         <Route
           path="/admin-login"
@@ -191,6 +204,7 @@ function App() {
 
       {/* 💜 AI Chatbot — floats on every page, receives live product data */}
       <ChatBot products={products} />
+      <Footer />
     </Router>
     </AuthProvider>
   );

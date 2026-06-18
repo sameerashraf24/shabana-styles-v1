@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import '../styles/Checkout.css';
 
 function CustomerLogin() {
-  const { login, resetPassword } = useAuth();
+  const { login, resetPassword, signInWithGoogle } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -41,6 +41,20 @@ function CustomerLogin() {
     }
   };
 
+  const handleGoogle = async () => {
+    setError('');
+    setLoading(true);
+    try {
+      await signInWithGoogle();
+      navigate(from, { replace: true });
+    } catch (err) {
+      console.error('Google sign-in error', err);
+      setError(err.message || 'Google sign-in failed');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="login-container">
       <div className="login-box">
@@ -66,6 +80,11 @@ function CustomerLogin() {
         <div className="login-footer">
           <p>
             <button type="button" className="link-button" onClick={handleReset}>Forgot Password?</button>
+          </p>
+          <p>
+            <button type="button" className="btn-google" onClick={handleGoogle} disabled={loading}>
+              {loading ? 'Please wait...' : 'Continue with Google'}
+            </button>
           </p>
           <p>New here? <Link to="/register">Create an account</Link></p>
         </div>

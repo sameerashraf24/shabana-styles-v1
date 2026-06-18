@@ -1,8 +1,11 @@
 import {
     createUserWithEmailAndPassword,
+    GoogleAuthProvider,
     onAuthStateChanged,
+    sendEmailVerification,
     sendPasswordResetEmail,
     signInWithEmailAndPassword,
+    signInWithPopup,
     signOut,
     updateProfile,
 } from 'firebase/auth';
@@ -37,6 +40,7 @@ export function AuthProvider({ children }) {
               uid: user.uid,
               name: user.displayName || '',
               email: user.email,
+              photoURL: user.photoURL || '',
               phone: '',
               createdAt: serverTimestamp(),
               role: 'customer',
@@ -83,6 +87,13 @@ export function AuthProvider({ children }) {
 
     setUserProfile(profile);
     setCurrentUser(user);
+    // Send verification email
+    try {
+      await sendEmailVerification(user);
+    } catch (err) {
+      console.warn('Unable to send verification email:', err);
+    }
+
     return { user, profile };
   }
 
@@ -103,6 +114,42 @@ export function AuthProvider({ children }) {
     return sendPasswordResetEmail(auth, email);
   }
 
+  async function signInWithGoogle() {
+    const provider = new GoogleAuthProvider();
+    const result = await signInWithPopup(auth, provider);
+    const user = result.user;
+
+    // Ensure user profile exists in Firestore (do not overwrite existing data)
+    try {
+      const userRef = doc(firestore, 'users', user.uid);
+      const snap = await getDoc(userRef);
+      if (!snap.exists()) {
+        const profile = {
+          uid: user.uid,
+          name: user.displayName || '',
+          email: user.email,
+          photoURL: user.photoURL || '',
+          phone: '',
+          role: 'customer',
+          createdAt: serverTimestamp(),
+        };
+        await setDoc(userRef, profile);
+        setUserProfile(profile);
+      }
+    } catch (err) {
+      console.error('Error ensuring Google user profile:', err);
+    }
+
+    setCurrentUser(user);
+    return user;
+  }
+
+  async function sendVerificationEmail() {
+    const user = auth.currentUser;
+    if (!user) throw new Error('No authenticated user');
+    return sendEmailVerification(user);
+  }
+
   const value = {
     currentUser,
     userProfile,
@@ -111,6 +158,8 @@ export function AuthProvider({ children }) {
     login,
     logout,
     resetPassword,
+    signInWithGoogle,
+    sendVerificationEmail,
   };
 
   return (
