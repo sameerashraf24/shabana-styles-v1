@@ -32,8 +32,20 @@ export function AuthProvider({ children }) {
         try {
           const userRef = doc(firestore, 'users', user.uid);
           const snap = await getDoc(userRef);
+          // compute a reliable emailVerified value: use Firebase's emailVerified
+          // or treat Google provider users as verified
+          const providerVerified = (user.providerData || []).some((p) => p.providerId === 'google.com');
+          const computedVerified = Boolean(user.emailVerified) || providerVerified;
+
           if (snap.exists()) {
-            setUserProfile(snap.data());
+            const data = snap.data();
+            // if Firestore is missing or has outdated emailVerified, merge update
+            if (data.emailVerified !== computedVerified) {
+              await setDoc(userRef, { emailVerified: computedVerified }, { merge: true });
+              setUserProfile({ ...data, emailVerified: computedVerified });
+            } else {
+              setUserProfile(data);
+            }
           } else {
             // create a minimal profile if missing
             const profile = {
@@ -44,6 +56,7 @@ export function AuthProvider({ children }) {
               phone: '',
               createdAt: serverTimestamp(),
               role: 'customer',
+              emailVerified: computedVerified,
             };
             await setDoc(userRef, profile);
             setUserProfile(profile);
@@ -80,6 +93,7 @@ export function AuthProvider({ children }) {
       name,
       email: user.email,
       phone: phone || '',
+      emailVerified: Boolean(user.emailVerified),
       createdAt: serverTimestamp(),
       role: 'customer',
     };
@@ -123,6 +137,9 @@ export function AuthProvider({ children }) {
     try {
       const userRef = doc(firestore, 'users', user.uid);
       const snap = await getDoc(userRef);
+      const providerVerified = (user.providerData || []).some((p) => p.providerId === 'google.com');
+      const computedVerified = Boolean(user.emailVerified) || providerVerified;
+
       if (!snap.exists()) {
         const profile = {
           uid: user.uid,
@@ -132,9 +149,18 @@ export function AuthProvider({ children }) {
           phone: '',
           role: 'customer',
           createdAt: serverTimestamp(),
+          emailVerified: computedVerified,
         };
         await setDoc(userRef, profile);
         setUserProfile(profile);
+      } else {
+        const data = snap.data();
+        if (data.emailVerified !== computedVerified) {
+          await setDoc(userRef, { emailVerified: computedVerified }, { merge: true });
+          setUserProfile({ ...data, emailVerified: computedVerified });
+        } else {
+          setUserProfile(data);
+        }
       }
     } catch (err) {
       console.error('Error ensuring Google user profile:', err);
@@ -161,6 +187,15 @@ export function AuthProvider({ children }) {
     signInWithGoogle,
     sendVerificationEmail,
   };
+
+  // Derived verification flag (treat Google provider users as verified)
+  const isVerified = Boolean(
+    currentUser?.emailVerified ||
+    currentUser?.providerData?.some((provider) => provider.providerId === 'google.com')
+  );
+
+  // expose isVerified in context
+  value.isVerified = isVerified;
 
   return (
     <AuthContext.Provider value={value}>

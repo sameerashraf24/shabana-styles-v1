@@ -20,6 +20,12 @@ function Checkout({ isAdmin = false }) {
   const { cartItems, cartTotal, clearCart } = useCart();
   const { currentUser, sendVerificationEmail } = useAuth();
 
+  // Treat Google provider users as verified or use Firebase emailVerified
+  const isVerified = Boolean(
+    currentUser?.emailVerified ||
+    currentUser?.providerData?.some((provider) => provider.providerId === 'google.com')
+  );
+
   const [form, setForm] = useState(INITIAL_CHECKOUT_FORM);
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
@@ -45,7 +51,7 @@ function Checkout({ isAdmin = false }) {
     setSubmitError('');
 
     // Prevent unverified users from placing orders
-    if (currentUser && currentUser.emailVerified === false) {
+    if (currentUser && !isVerified) {
       setSubmitError('Please verify your email before placing orders.');
       return;
     }
@@ -254,7 +260,7 @@ function Checkout({ isAdmin = false }) {
 
             {submitError && <div className="checkout-submit-error">{submitError}</div>}
 
-            {currentUser && currentUser.emailVerified === false && (
+            {currentUser && !isVerified && (
               <div className="verification-warning" style={{ marginBottom: '1rem' }}>
                 <p>Please verify your email before placing orders.</p>
                 <button type="button" className="link-button" onClick={async () => {
@@ -271,7 +277,7 @@ function Checkout({ isAdmin = false }) {
             <button
               type="submit"
               className="btn-place-order"
-              disabled={submitting || (currentUser && currentUser.emailVerified === false)}
+              disabled={submitting || (currentUser && !isVerified)}
             >
               {submitting ? 'Placing Order...' : 'Place Order'}
             </button>

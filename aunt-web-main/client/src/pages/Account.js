@@ -7,7 +7,12 @@ function Account() {
   const { userProfile, logout, currentUser, sendVerificationEmail } = useAuth();
 
   const createdAt = userProfile?.createdAt && userProfile.createdAt.toDate ? userProfile.createdAt.toDate().toLocaleDateString('en-IN') : '—';
-  const verified = currentUser?.emailVerified === true;
+
+  // Treat Google provider users as verified or use Firebase emailVerified
+  const isVerified = Boolean(
+    currentUser?.emailVerified ||
+    currentUser?.providerData?.some((provider) => provider.providerId === 'google.com')
+  );
 
   return (
     <>
