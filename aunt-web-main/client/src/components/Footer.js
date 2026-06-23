@@ -35,7 +35,7 @@ function Footer() {
         <div className="footer-section social">
           <h4>Follow</h4>
           <p>
-            <a href="#" aria-label="Instagram">Instagram</a> • <a href="#" aria-label="Facebook">Facebook</a>
+            <a href="https://instagram.com/shabana-styles" target="_blank" rel="noopener noreferrer" aria-label="Instagram">Instagram</a> • <a href="https://facebook.com/shabana-styles" target="_blank" rel="noopener noreferrer" aria-label="Facebook">Facebook</a>
           </p>
         </div>
       </div>

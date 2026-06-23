@@ -27,7 +27,7 @@ function Account() {
                 <div className="profile-row"><strong>Name:</strong> <span>{userProfile?.name || '—'}</span></div>
                 <div className="profile-row"><strong>Email:</strong> <span>{userProfile?.email || '—'}</span></div>
                 <div className="profile-row"><strong>Phone:</strong> <span>{userProfile?.phone || '—'}</span></div>
-                <div className="profile-row"><strong>Verification:</strong> <span>{verified ? 'Verified ✅' : 'Not Verified ⚠️'}</span></div>
+                <div className="profile-row"><strong>Verification:</strong> <span>{isVerified ? 'Verified ✅' : 'Not Verified ⚠️'}</span></div>
                 <div className="profile-row"><strong>Member since:</strong> <span>{createdAt}</span></div>
               </div>
 
@@ -37,7 +37,7 @@ function Account() {
                   <li><Link to="/account/edit" className="link-button">Edit Profile</Link></li>
                   <li><Link to="/account/orders">My Orders</Link></li>
                   <li><button className="link-button" onClick={logout}>Logout</button></li>
-                  {!verified && (
+                  {!isVerified && (
                     <li>
                       <button className="link-button" onClick={async () => {
                         try {
